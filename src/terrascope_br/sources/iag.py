@@ -17,10 +17,10 @@ from urllib.parse import urlencode
 
 from terrascope.core.layer import LayerRender, Marker
 
-from terrascope_br import store
+from terrascope_br_core import store
 from terrascope_br._i18n import _
-from terrascope_br.base import SourceLayer, key
-from terrascope_br.net import SourceError, get
+from terrascope_br_core.base import SourceLayer, key
+from terrascope_br_core.net import SourceError, get
 
 QUERY_URL = "https://moho.iag.usp.br/fdsnws/event/1/query"
 # All earthquakes of the last 30 days, the same window as the IAG-USP query.

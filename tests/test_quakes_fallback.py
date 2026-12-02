@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 
 from terrascope.core import config
-from terrascope_br import store
-from terrascope_br.net import SourceError
+from terrascope_br_core import store
+from terrascope_br_core.net import SourceError
 from terrascope_br.sources import iag
 
 DATA = Path(__file__).parent / "data"

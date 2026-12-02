@@ -1,12 +1,10 @@
 """The package's catalogue: every message translated, and the texts switch with the language."""
 
-import gettext
-from pathlib import Path
 
 import pytest
 
 from terrascope.core import i18n
-from terrascope_br._i18n import DOMAIN, LOCALE_DIR, _
+from terrascope_br._i18n import LOCALE_DIR, _
 
 POT = LOCALE_DIR / "terrascope_br.pot"
 
@@ -37,14 +35,17 @@ def test_every_marked_message_has_a_portuguese_translation():
 
 
 def test_texts_follow_the_active_language(language):
+    attribution = "Data: IBGE, INPE, IAG-USP, USGS, INMET, RainViewer, Open-Meteo, OpenStreetMap"
     i18n.activate("pt_BR")
-    assert _("no data yet") == "sem dados ainda"
-    assert _("no update since %s") % "x" == "sem atualização desde x"
+    assert _(attribution).startswith("Dados: ")
     i18n.activate("en")
-    assert _("no data yet") == "no data yet"
+    assert _(attribution) == attribution
 
 
-def test_stale_status_is_english_in_english():
+def test_the_shared_status_texts_come_from_the_core_package():
+    """"no data yet" lives in TerrascopeBrCore's base.SourceLayer and its catalogue."""
+    from terrascope_br_core._i18n import _ as core_
+    i18n.activate("pt_BR")
+    assert core_("no data yet") == "sem dados ainda"
     i18n.activate("en")
-    from terrascope_br.base import SourceLayer  # noqa: F401  (the status text lives here)
-    assert _("no update since %s") % "07/11" == "no update since 07/11"
+    assert core_("no update since %s") % "07/11" == "no update since 07/11"

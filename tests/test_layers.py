@@ -8,9 +8,9 @@ import pytest
 
 from terrascope.core import config
 from terrascope.core.view import View
-from terrascope_br import store
-from terrascope_br.net import SourceError
-from terrascope_br.sources import iag, ibge, inpe
+from terrascope_br_core import store
+from terrascope_br_core.net import SourceError
+from terrascope_br.sources import iag, inpe
 
 DATA = Path(__file__).parent / "data"
 
@@ -19,15 +19,6 @@ DATA = Path(__file__).parent / "data"
 def cache(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "CACHE_DIR", tmp_path)
     return tmp_path
-
-
-def test_store_age_and_atomic_write(cache):
-    file = store.path("demo", "value.txt")
-    assert store.age(file) is None
-    store.write_bytes(file, b"x")
-    assert file.read_bytes() == b"x"
-    assert not file.with_name(file.name + ".tmp").exists()
-    assert store.age(file) < 60
 
 
 def test_failed_fetch_keeps_the_old_cache(cache, monkeypatch):
@@ -71,15 +62,6 @@ def test_disabled_layer_never_fetches(cache, monkeypatch):
     assert calls == []
 
 
-def test_municipality_outlines_wait_for_a_zoom(cache):
-    layer = ibge.MunicipalityOutlinesLayer()
-    layer.enabled = True
-    layer.visible(View(-52.0, -15.0, 1.0, 182, 50))
-    assert layer.is_due() is False
-    layer.visible(View(-52.0, -15.0, 8.0, 182, 50))
-    assert layer.is_due() is True
-
-
 def test_fire_selection_survives_a_reload(cache):
     now = time.time()
     layer = inpe.FireLayer()
@@ -101,8 +83,3 @@ def test_legend_has_the_title_and_no_credit_line(cache):
     assert all(line.text != layer.credit for line in lines)  # the credit is in the tab attribution
 
 
-def test_municipality_names_come_from_the_cache_only(cache):
-    assert ibge.municipality_names() == {}
-    store.write_bytes(store.path("ibge", ibge.NAMES_FILE),
-                      b'[{"municipio-id": 3556354, "municipio-nome": "Vargem", "UF-sigla": "SP"}]')
-    assert ibge.municipality_names()["3556354"] == ("Vargem", "SP")

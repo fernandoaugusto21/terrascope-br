@@ -9,10 +9,10 @@ from datetime import datetime, timedelta, timezone
 
 from terrascope.core.layer import LayerRender, Marker
 
-from terrascope_br import store
+from terrascope_br_core import store
 from terrascope_br._i18n import _
-from terrascope_br.base import SourceLayer, key
-from terrascope_br.net import SourceError, get
+from terrascope_br_core.base import SourceLayer, key
+from terrascope_br_core.net import SourceError, get
 
 INDEX_URL = "https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/10min/"
 FILE_PATTERN = re.compile(r"focos_10min_(\d{8})_(\d{4})\.csv")

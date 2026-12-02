@@ -44,6 +44,13 @@ def test_versions_are_newest_first_with_hotfixes_between_their_minor():
         assert headings(wiki.changelog_page(shuffled)) == expected
 
 
+def test_a_release_with_the_four_commit_tag_is_listed_with_the_older_ones():
+    split = release("0.11 (Split)", "windows-1111111-br2222222-c3333333-r4444444", "2026-12-03T10:00:00Z")
+    page = wiki.changelog_page(RELEASES + [split])
+    assert headings(page)[:2] == ["0.11", "0.10"]
+    assert "[windows-1111111-br2222222-c3333333-r4444444](https://github.com/" in page
+
+
 def test_road_and_unnumbered_releases_are_left_out():
     page = wiki.changelog_page(RELEASES)
     assert "roads" not in page and "Road network" not in page

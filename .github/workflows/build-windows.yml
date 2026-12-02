@@ -1,8 +1,12 @@
 name: Windows build
 
-# A standalone terrascope.exe with this plugin, as a PyInstaller --onedir folder (core from the
-# main branch of fernandoaugusto21/Terrascope), checked, zipped, and published as a GitHub release
-# with its Scoop manifest. Pull requests build and check it without publishing.
+# A standalone build of Terrascope with its Brazilian packages, as a PyInstaller --onedir folder:
+# the core (main of fernandoaugusto21/Terrascope), TerrascopeBrCore (shared layers), this plugin
+# (the BRASIL tab) and TerrascopeRmsp (the GRANDE SP tab). terrascope.exe for Windows (zipped, with
+# its Scoop manifest) and terrascope for Linux x86_64 and arm64 (tar.gz), each checked, then
+# published together as one GitHub release. Pull requests build and check them without publishing.
+# The workflow keeps its name and the windows-* tags: the release numbering, the prune and the
+# wiki's Changelog page read them.
 
 on:
   push:
@@ -15,11 +19,24 @@ on:
         required: false
         default: main
         type: string
-  # Sent by the core repository when its main branch changes, with the commit in
-  # client_payload.core (needs a token there; see README, "Windows build").
+      brcore_ref:
+        description: Branch, tag or full commit of fernandoaugusto21/TerrascopeBrCore to build with
+        required: false
+        default: main
+        type: string
+      rmsp_ref:
+        description: Branch, tag or full commit of fernandoaugusto21/TerrascopeRmsp to build with
+        required: false
+        default: main
+        type: string
+  # Sent when the main branch of another package changes, with its commit in client_payload:
+  # core-main (client_payload.core) from the core, brcore-main (client_payload.brcore) from
+  # TerrascopeBrCore, rmsp-main (client_payload.rmsp) from TerrascopeRmsp. Each needs a token in
+  # the sending repository (see docs/RELEASING.md).
   repository_dispatch:
-    types: [core-main]
-  # Without that token: once a day, build when the core's main has moved.
+    types: [core-main, brcore-main, rmsp-main]
+  # Without those tokens: once a day, build when the main branch of any package has moved
+  # (the tag names the four commits, so a moved one makes a tag not published yet).
   schedule:
     - cron: "17 6 * * *"
 
@@ -33,16 +50,82 @@ permissions:
 
 env:
   CORE_REPO: fernandoaugusto21/Terrascope
+  BRCORE_REPO: fernandoaugusto21/TerrascopeBrCore
+  RMSP_REPO: fernandoaugusto21/TerrascopeRmsp
   KEEP_RELEASES: 10
 
 jobs:
-  build:
-    runs-on: windows-latest
+  names:
+    runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.names.outputs.tag }}
       core_sha: ${{ steps.names.outputs.core_sha }}
+      brcore_sha: ${{ steps.names.outputs.brcore_sha }}
+      rmsp_sha: ${{ steps.names.outputs.rmsp_sha }}
       skip: ${{ steps.names.outputs.skip }}
       latest: ${{ steps.names.outputs.latest }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Name the build
+        id: names
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          # The commit a repository sent, the ref asked by hand, or main. A dispatch from one
+          # package leaves the others on main.
+          CORE_REF: ${{ github.event.client_payload.core || inputs.core_ref || 'main' }}
+          BRCORE_REF: ${{ github.event.client_payload.brcore || inputs.brcore_ref || 'main' }}
+          RMSP_REF: ${{ github.event.client_payload.rmsp || inputs.rmsp_ref || 'main' }}
+        run: |
+          set -euo pipefail
+          # resolve <repo> <ref>: the full commit of a branch, a tag or a full commit.
+          resolve() {
+            local url="https://github.com/$1" ref=$2 sha
+            if [[ "$ref" =~ ^[0-9a-f]{40}$ ]]; then
+              sha="$ref"
+            else
+              sha=$(git ls-remote "$url" "refs/heads/$ref" | cut -f1)
+              if [ -z "$sha" ]; then   # a tag: the commit it points to
+                sha=$(git ls-remote "$url" "refs/tags/$ref^{}" "refs/tags/$ref" | head -1 | cut -f1)
+              fi
+            fi
+            if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::no branch, tag or full commit '$ref' in $1" >&2
+              return 1
+            fi
+            echo "$sha"
+          }
+          core_sha=$(resolve "$CORE_REPO" "$CORE_REF")
+          brcore_sha=$(resolve "$BRCORE_REPO" "$BRCORE_REF")
+          rmsp_sha=$(resolve "$RMSP_REPO" "$RMSP_REF")
+          # Only a build of the main branch of all three other packages is "latest".
+          latest=true
+          for pair in "$CORE_REPO $core_sha" "$BRCORE_REPO $brcore_sha" "$RMSP_REPO $rmsp_sha"; do
+            read -r repo sha <<< "$pair"
+            if [ "$sha" != "$(resolve "$repo" main)" ]; then latest=false; fi
+          done
+          br_sha=$(git rev-parse HEAD)
+          tag=$(python3 packaging/windows/release_name.py tag --commits "$core_sha" "$br_sha" "$brcore_sha" "$rmsp_sha")
+          skip=false
+          if [ "$EVENT" != "pull_request" ] && gh release view "$tag" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            skip=true   # these four commits were built and published already
+          fi
+          {
+            echo "core_sha=$core_sha"
+            echo "brcore_sha=$brcore_sha"
+            echo "rmsp_sha=$rmsp_sha"
+            echo "tag=$tag"
+            echo "skip=$skip"
+            echo "latest=$latest"
+          } >> "$GITHUB_OUTPUT"
+          echo "build $tag (core $core_sha, brcore $brcore_sha, rmsp $rmsp_sha, latest: $latest, skip: $skip)"
+
+  build:
+    # The Windows build. Its id stays "build": the branch protection of main requires that check.
+    needs: names
+    if: needs.names.outputs.skip != 'true'
+    runs-on: windows-latest
     defaults:
       run:
         shell: bash
@@ -53,92 +136,20 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Name the build
-        id: names
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT: ${{ github.event_name }}
-          # The commit the core sent, the ref asked by hand, or main.
-          CORE_REF: ${{ github.event.client_payload.core || inputs.core_ref || 'main' }}
-        run: |
-          set -euo pipefail
-          url="https://github.com/$CORE_REPO"
-          if [[ "$CORE_REF" =~ ^[0-9a-f]{40}$ ]]; then
-            core_sha="$CORE_REF"
-          else
-            core_sha=$(git ls-remote "$url" "refs/heads/$CORE_REF" | cut -f1)
-            if [ -z "$core_sha" ]; then   # a tag: the commit it points to
-              core_sha=$(git ls-remote "$url" "refs/tags/$CORE_REF^{}" "refs/tags/$CORE_REF" | head -1 | cut -f1)
-            fi
-          fi
-          if ! [[ "$core_sha" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::no branch, tag or full commit '$CORE_REF' in $CORE_REPO"
-            exit 1
-          fi
-          main_sha=$(git ls-remote "$url" refs/heads/main | cut -f1)
-          latest=false
-          if [ "$core_sha" = "$main_sha" ]; then latest=true; fi   # only a build of the core's main is "latest"
-          br_sha=$(git rev-parse HEAD)
-          tag="windows-${core_sha:0:7}-br${br_sha:0:7}"
-          skip=false
-          if [ "$EVENT" != "pull_request" ] && gh release view "$tag" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            skip=true   # this core and this plugin were built and published already
-          fi
-          {
-            echo "core_sha=$core_sha"
-            echo "tag=$tag"
-            echo "skip=$skip"
-            echo "latest=$latest"
-          } >> "$GITHUB_OUTPUT"
-          echo "build $tag (core $core_sha, latest: $latest, skip: $skip)"
-
-      - name: Install the core, the plugin and PyInstaller
-        if: steps.names.outputs.skip != 'true'
-        env:
-          CORE_SHA: ${{ steps.names.outputs.core_sha }}
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install "terrascope @ git+https://github.com/$CORE_REPO@$CORE_SHA"
-          python -m pip install . pyinstaller
-          python -m terrascope_br
+      - name: Install the four packages and PyInstaller
+        run: >-
+          bash packaging/windows/install_bundle.sh
+          ${{ needs.names.outputs.core_sha }} ${{ needs.names.outputs.brcore_sha }} ${{ needs.names.outputs.rmsp_sha }}
 
       - name: Build terrascope.exe
-        if: steps.names.outputs.skip != 'true'
-        run: |
-          cat > "$RUNNER_TEMP/entry.py" <<'PY'
-          from terrascope.core.cli import run
-
-          if __name__ == "__main__":
-              run()
-          PY
-          # The entry points live in the packages' metadata: without --copy-metadata
-          # the frozen app finds no plugin.
-          # --onedir: dist/terrascope/ holds terrascope.exe and _internal/. A onefile exe unpacks
-          # all of it to a temp folder on every start and deletes it on every exit.
-          pyinstaller --clean --noconfirm --onedir --console --name terrascope \
-            --copy-metadata terrascope --copy-metadata terrascope-br \
-            --collect-all terrascope --collect-all terrascope_br \
-            --collect-all numpy --collect-all PIL --collect-all yaml --collect-all tzdata \
-            "$RUNNER_TEMP/entry.py"
+        run: bash packaging/windows/build_bundle.sh --collect-all tzdata
 
       - name: Check the executable
-        if: steps.names.outputs.skip != 'true'
-        run: |
-          dist/terrascope/terrascope.exe --version
-          dist/terrascope/terrascope.exe --list-tabs | tee tabs.txt
-          grep -q "plugin:terrascope-br" tabs.txt
-          dist/terrascope/terrascope.exe --list-layers | tee layers.txt
-          # The plugin's registered layers (the SP Águas gauges are inactive and must not be).
-          for layer in br_ufs br_municipios br_fires br_quakes br_radar br_inmet_alerts br_inundation_cge \
-                       br_global_rain br_global_temp br_viario; do
-            grep -q "^$layer" layers.txt || { echo "::error::missing layer $layer"; exit 1; }
-          done
-          if grep -q "^br_gauges" layers.txt; then echo "::error::br_gauges is registered"; exit 1; fi
+        run: bash packaging/windows/check_bundle.sh dist/terrascope/terrascope.exe
 
       - name: Zip and write the Scoop manifest
-        if: steps.names.outputs.skip != 'true'
         env:
-          TAG: ${{ steps.names.outputs.tag }}
+          TAG: ${{ needs.names.outputs.tag }}
         run: |
           core_version=$(python -c "import importlib.metadata as m; print(m.version('terrascope'))")
           version="${core_version}-${TAG#windows-}"
@@ -156,16 +167,68 @@ jobs:
           (cd release && sha256sum "$zip" > checksums.txt)
 
       - uses: actions/upload-artifact@v4
-        if: steps.names.outputs.skip != 'true'
         with:
           name: windows-build
           path: release/*
           if-no-files-found: error
           retention-days: 14
 
+  build-linux:
+    # The same --onedir build for Linux, on the core's release runners (the same glibc floor).
+    needs: names
+    if: needs.names.outputs.skip != 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            arch: x86_64
+          - os: ubuntu-22.04-arm
+            arch: arm64
+    name: build-linux (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install the four packages and PyInstaller
+        run: >-
+          bash packaging/windows/install_bundle.sh
+          ${{ needs.names.outputs.core_sha }} ${{ needs.names.outputs.brcore_sha }} ${{ needs.names.outputs.rmsp_sha }}
+
+      # The system's zoneinfo serves the time zones (tzdata is a Windows-only dependency).
+      - name: Build terrascope
+        run: bash packaging/windows/build_bundle.sh
+
+      - name: Check the executable
+        run: bash packaging/windows/check_bundle.sh dist/terrascope/terrascope
+
+      - name: Pack the tar.gz
+        env:
+          TAG: ${{ needs.names.outputs.tag }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          core_version=$(python -c "import importlib.metadata as m; print(m.version('terrascope'))")
+          version="${core_version}-${TAG#windows-}"
+          tarball="terrascope-br_${version}_linux_${ARCH}.tar.gz"
+          mkdir -p release
+          # One top folder, terrascope/, with the terrascope executable next to _internal/.
+          tar -C dist -czf "release/$tarball" terrascope
+          (cd release && sha256sum "$tarball" > "checksums-linux_${ARCH}.txt")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-build-${{ matrix.arch }}
+          path: release/*
+          if-no-files-found: error
+          retention-days: 14
+
   publish:
-    needs: build
-    if: github.event_name != 'pull_request' && needs.build.outputs.skip != 'true'
+    needs: [names, build, build-linux]
+    if: github.event_name != 'pull_request' && needs.names.outputs.skip != 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -175,16 +238,26 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: windows-build
+          pattern: "*-build*"
           path: release
+          merge-multiple: true
+
+      - name: Join the checksums
+        run: |
+          # The Windows job writes checksums.txt, each Linux job its own checksums-linux_<arch>.txt.
+          cat release/checksums-linux_*.txt >> release/checksums.txt
+          rm release/checksums-linux_*.txt
+          cat release/checksums.txt
 
       - name: Name the release
         id: title
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          CORE_SHA: ${{ needs.build.outputs.core_sha }}
+          CORE_SHA: ${{ needs.names.outputs.core_sha }}
+          BRCORE_SHA: ${{ needs.names.outputs.brcore_sha }}
           BR_SHA: ${{ github.sha }}
+          RMSP_SHA: ${{ needs.names.outputs.rmsp_sha }}
         run: |
           # "0.<N> (<pull requests in this build and not in the previous release's>)", "0.<N>.<M> (...)"
           # when every one of them is from a hotfix branch (hf-*), and the changelog for the notes.
@@ -195,10 +268,21 @@ jobs:
           previous=$(python3 "$script" previous --releases "$tmp/releases.json")
           echo "[]" > "$tmp/pulls.json"
           if [ -n "$previous" ]; then
-            read -r previous_core previous_br <<< "$previous"
-            # Core first, then plugin; each in merge order. Only what this build contains.
-            for pair in "$CORE_REPO $previous_core $CORE_SHA" "$REPO $previous_br $BR_SHA"; do
+            # "-" for a package the previous tag does not name (a release made before the split).
+            read -r previous_core previous_br previous_brcore previous_rmsp <<< "$previous"
+            # Core, TerrascopeBrCore, this plugin, TerrascopeRmsp; each in merge order. Only what this
+            # build contains.
+            for pair in "$CORE_REPO $previous_core $CORE_SHA" "$BRCORE_REPO $previous_brcore $BRCORE_SHA" \
+                        "$REPO $previous_br $BR_SHA" "$RMSP_REPO $previous_rmsp $RMSP_SHA"; do
               read -r repo base head <<< "$pair"
+              if [ "$base" = "-" ]; then
+                # No previous build of this package (its first release): the pull requests merged into its
+                # main, oldest first. Not its commit history: a repository split out of another one keeps
+                # that one's "Merge pull request #N" messages, whose numbers are not its own.
+                gh api "repos/$repo/pulls?state=closed&base=main&sort=created&direction=asc&per_page=100" \
+                  --jq ".[] | select(.merged_at) | {repo: \"$repo\", number, title, branch: .head.ref, body, url: .html_url}"
+                continue
+              fi
               gh api "repos/$repo/compare/$base...$head" --jq '[.commits[].commit.message]' > "$tmp/messages.json"
               for number in $(python3 "$script" pulls --messages "$tmp/messages.json"); do
                 gh api "repos/$repo/pulls/$number" \
@@ -208,7 +292,8 @@ jobs:
           fi
           name=$(python3 "$script" name --releases "$tmp/releases.json" --pulls "$tmp/pulls.json")
           python3 "$script" notes --pulls "$tmp/pulls.json" --version "${name%% *}" \
-            --install "https://github.com/$REPO/releases/latest/download/terrascope-br.json" > "$tmp/notes.md"
+            --install "https://github.com/$REPO/releases/latest/download/terrascope-br.json" \
+            $(for f in release/*_linux_*.tar.gz; do printf -- '--linux-asset %s ' "$(basename "$f")"; done) > "$tmp/notes.md"
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "release name: $name"
           cat "$tmp/notes.md"
@@ -216,12 +301,12 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.build.outputs.tag }}
-          LATEST: ${{ needs.build.outputs.latest }}
+          TAG: ${{ needs.names.outputs.tag }}
+          LATEST: ${{ needs.names.outputs.latest }}
           REPO: ${{ github.repository }}
           TITLE: ${{ steps.title.outputs.name }}
         run: |
-          # Every file in one call: the zip and its manifest appear together.
+          # Every file in one call: the zip, its manifest and the Linux tar.gz files appear together.
           gh release create "$TAG" release/* --repo "$REPO" --target "${{ github.sha }}" \
             --latest="$LATEST" --prerelease="$([ "$LATEST" = true ] && echo false || echo true)" \
             --title "$TITLE" --notes-file "$RUNNER_TEMP/notes.md"
@@ -245,7 +330,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          TAG: ${{ needs.build.outputs.tag }}
+          TAG: ${{ needs.names.outputs.tag }}
         run: |
           set -Eeuo pipefail
           trap 'echo "::warning::The wiki Changelog page was not updated for $TAG (the release is published). Regenerate it by hand, see docs/RELEASING.md."' ERR

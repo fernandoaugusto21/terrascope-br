@@ -1,15 +1,11 @@
 """Parsers of the public responses, run on trimmed samples from the day of capture."""
 
-import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
 
-from terrascope.core.view import View
-from terrascope_br import net
-from terrascope_br.geo import draw_outlines, rings_from_geojson
-from terrascope_br.sources import iag, inpe, spaguas
+from terrascope_br.sources import iag, inpe
 
 DATA = Path(__file__).parent / "data"
 
@@ -59,38 +55,3 @@ def test_inpe_index_selects_recent_files_oldest_first():
     assert all(inpe.file_time(name) >= cutoff for name in names)
 
 
-def test_spaguas_readings_map_colours_and_city_names():
-    payload = (DATA / "spaguas_sample.json").read_bytes()
-    readings = spaguas.parse_measurements(payload, {"3556354": ("Vargem", "SP")})
-    assert len(readings) == 30
-    assert any(reading["city"] == "Vargem/SP" for reading in readings)
-    assert all(isinstance(reading["mm"], float) for reading in readings)
-
-
-def test_spaguas_rain_colours():
-    assert spaguas.rain_color(0.0) == (spaguas.DRY_COLOR, True)
-    assert spaguas.rain_color(1.0)[0] == spaguas.RAIN_BANDS[0][1]
-    assert spaguas.rain_color(5.0)[0] == spaguas.RAIN_BANDS[1][1]
-    assert spaguas.rain_color(15.0)[0] == spaguas.RAIN_BANDS[2][1]
-    assert spaguas.rain_color(30.0)[0] == spaguas.RAIN_BANDS[3][1]
-
-
-def test_spaguas_rejects_a_payload_without_measurements():
-    with pytest.raises(ValueError):
-        spaguas.parse_measurements(b'{"error": "down"}', {})
-
-
-def test_ibge_states_decode_and_draw():
-    body = net.decode_body((DATA / "ibge_ufs.geojson.gz").read_bytes(), {"Content-Encoding": "gzip"})
-    rings = rings_from_geojson(json.loads(body.decode("utf-8")))
-    assert len(rings) >= 27
-    lines = draw_outlines(rings, View(-52.0, -15.0, 1.0, 182, 50))
-    assert len(lines) == 50
-    assert any(char != "⠀" for line in lines for char in line)
-
-
-def test_gzip_body_is_detected_without_a_header_and_bad_gzip_fails():
-    raw = (DATA / "ibge_ufs.geojson.gz").read_bytes()
-    assert net.decode_body(raw, {}).startswith(b"{")
-    with pytest.raises(net.SourceError):
-        net.decode_body(b"\x1f\x8bnot really gzip", {})
