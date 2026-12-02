@@ -51,6 +51,20 @@ o último build (o GitHub desliga os workflows agendados depois de 60 dias sem a
 mostra um botão para religá-los). Pull requests geram e verificam o executável sem publicá-lo. Um build também pode ser
 iniciado à mão (Actions, "Windows build", com uma branch, tag ou commit do core).
 
+### Linux: build independente
+
+A mesma release também traz um build do Terrascope com este plugin para Linux, em x86_64 e arm64:
+`terrascope-br_<versão>_linux_x86_64.tar.gz` e `terrascope-br_<versão>_linux_arm64.tar.gz`. É a mesma pasta
+`--onedir` do PyInstaller usada no Windows, gerada no Ubuntu 22.04 (exige glibc 2.35 ou mais nova) e verificada do
+mesmo jeito antes de ser publicada. O `checksums.txt` da release lista o SHA-256 de cada arquivo. Para instalar, baixe o
+arquivo da sua máquina na [release mais recente](https://github.com/fernandoaugusto21/terrascope-br/releases/latest) e:
+
+    tar -xzf terrascope-br_<versão>_linux_x86_64.tar.gz    # cria a pasta terrascope/
+    ./terrascope/terrascope -t brasil
+
+Mantenha o `terrascope` ao lado da pasta `_internal`; para atualizar, extraia um arquivo mais novo por cima da pasta
+(ou numa pasta nova). Ainda não há pacote para gerenciador de pacotes.
+
 ## Camadas
 
 | Camada (`--disable-layer`) | Tecla | Fonte | Atualização | Observações |

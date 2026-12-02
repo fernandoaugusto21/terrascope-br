@@ -51,6 +51,20 @@ last build (GitHub turns scheduled workflows off after 60 days without activity 
 button to turn it on again). Pull requests build and check the executable without publishing it. A build can also be started by hand
 (Actions, "Windows build", with a branch, tag or commit of the core).
 
+### Linux: standalone build
+
+The same release also holds a Linux build of Terrascope with this plugin, for x86_64 and arm64:
+`terrascope-br_<version>_linux_x86_64.tar.gz` and `terrascope-br_<version>_linux_arm64.tar.gz`. It is the same
+PyInstaller `--onedir` folder as on Windows, built on Ubuntu 22.04 (it needs glibc 2.35 or newer) and checked the same
+way before it is published. The release's `checksums.txt` lists the SHA-256 of every file. To install it, download the
+file for your machine from the [newest release](https://github.com/fernandoaugusto21/terrascope-br/releases/latest), then:
+
+    tar -xzf terrascope-br_<version>_linux_x86_64.tar.gz    # creates the folder terrascope/
+    ./terrascope/terrascope -t brasil
+
+Keep `terrascope` next to its `_internal` folder; to update, extract a newer file over the folder (or into a new
+one). There is no package manager entry for it yet.
+
 ## Layers
 
 | Layer (`--disable-layer`) | Key | Source | Refresh | Notes |

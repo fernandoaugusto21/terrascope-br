@@ -7,6 +7,8 @@ How a change reaches a release of terrascope-br, and the rule that protects `mai
 `main` is protected. A pull request can be merged only when its checks have run and passed:
 
 - `build`: the Windows build check (`.github/workflows/build-windows.yml`, job "build");
+- `build-linux (x86_64)` and `build-linux (arm64)`: the Linux build checks (same workflow), to be added to the
+  protection rule once they have run on a pull request;
 - `test (ubuntu-latest)` and `test (windows-latest)`: the tests (`.github/workflows/ci.yml`).
 
 `publish` is skipped on pull requests and is not required.
@@ -27,7 +29,8 @@ pull request.
 3. The checks above run on the pull request. They must pass before the merge.
 4. Merge with a merge commit (`Merge pull request #n`). Squash and rebase are not used here.
 5. The merge starts the Windows build on `main`: a standalone `terrascope.exe` (PyInstaller `--onedir`) with its Scoop
-   manifest, published as a GitHub release. The release is named `0.<N> (<pull request titles>)`. When every pull
+   manifest, and the Linux `--onedir` builds for x86_64 and arm64 as `tar.gz` files, published together as one GitHub
+   release (a `names` job names it; `publish` waits for every build). The release is named `0.<N> (<pull request titles>)`. When every pull
    request in the build comes from an `hf-*` branch, the release is the next patch instead, `0.<N>.<M>`. The notes list
    each pull request with its first paragraph and its link.
 6. Scoop users get the newest build with `releases/latest/download/terrascope-br.json`. Only a build of the core's
