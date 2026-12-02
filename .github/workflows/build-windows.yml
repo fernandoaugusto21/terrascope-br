@@ -1,8 +1,11 @@
 name: Windows build
 
-# A standalone terrascope.exe with this plugin, as a PyInstaller --onedir folder (core from the
-# main branch of fernandoaugusto21/Terrascope), checked, zipped, and published as a GitHub release
-# with its Scoop manifest. Pull requests build and check it without publishing.
+# A standalone build of Terrascope with this plugin, as a PyInstaller --onedir folder (core from the
+# main branch of fernandoaugusto21/Terrascope): terrascope.exe for Windows (zipped, with its Scoop
+# manifest) and terrascope for Linux x86_64 and arm64 (tar.gz), each checked, then published together
+# as one GitHub release. Pull requests build and check them without publishing.
+# The workflow keeps its name and the windows-* tags: the release numbering, the prune and the
+# wiki's Changelog page read them.
 
 on:
   push:
@@ -36,22 +39,15 @@ env:
   KEEP_RELEASES: 10
 
 jobs:
-  build:
-    runs-on: windows-latest
+  names:
+    runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.names.outputs.tag }}
       core_sha: ${{ steps.names.outputs.core_sha }}
       skip: ${{ steps.names.outputs.skip }}
       latest: ${{ steps.names.outputs.latest }}
-    defaults:
-      run:
-        shell: bash
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
 
       - name: Name the build
         id: names
@@ -92,10 +88,24 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "build $tag (core $core_sha, latest: $latest, skip: $skip)"
 
+  build:
+    # The Windows build. Its id stays "build": the branch protection of main requires that check.
+    needs: names
+    if: needs.names.outputs.skip != 'true'
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
       - name: Install the core, the plugin and PyInstaller
-        if: steps.names.outputs.skip != 'true'
         env:
-          CORE_SHA: ${{ steps.names.outputs.core_sha }}
+          CORE_SHA: ${{ needs.names.outputs.core_sha }}
         run: |
           python -m pip install --upgrade pip
           python -m pip install "terrascope @ git+https://github.com/$CORE_REPO@$CORE_SHA"
@@ -103,7 +113,6 @@ jobs:
           python -m terrascope_br
 
       - name: Build terrascope.exe
-        if: steps.names.outputs.skip != 'true'
         run: |
           cat > "$RUNNER_TEMP/entry.py" <<'PY'
           from terrascope.core.cli import run
@@ -122,7 +131,6 @@ jobs:
             "$RUNNER_TEMP/entry.py"
 
       - name: Check the executable
-        if: steps.names.outputs.skip != 'true'
         run: |
           dist/terrascope/terrascope.exe --version
           dist/terrascope/terrascope.exe --list-tabs | tee tabs.txt
@@ -136,9 +144,8 @@ jobs:
           if grep -q "^br_gauges" layers.txt; then echo "::error::br_gauges is registered"; exit 1; fi
 
       - name: Zip and write the Scoop manifest
-        if: steps.names.outputs.skip != 'true'
         env:
-          TAG: ${{ steps.names.outputs.tag }}
+          TAG: ${{ needs.names.outputs.tag }}
         run: |
           core_version=$(python -c "import importlib.metadata as m; print(m.version('terrascope'))")
           version="${core_version}-${TAG#windows-}"
@@ -156,16 +163,94 @@ jobs:
           (cd release && sha256sum "$zip" > checksums.txt)
 
       - uses: actions/upload-artifact@v4
-        if: steps.names.outputs.skip != 'true'
         with:
           name: windows-build
           path: release/*
           if-no-files-found: error
           retention-days: 14
 
+  build-linux:
+    # The same --onedir build for Linux, on the core's release runners (the same glibc floor).
+    needs: names
+    if: needs.names.outputs.skip != 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            arch: x86_64
+          - os: ubuntu-22.04-arm
+            arch: arm64
+    name: build-linux (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install the core, the plugin and PyInstaller
+        env:
+          CORE_SHA: ${{ needs.names.outputs.core_sha }}
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "terrascope @ git+https://github.com/$CORE_REPO@$CORE_SHA"
+          python -m pip install . pyinstaller
+          python -m terrascope_br
+
+      - name: Build terrascope
+        run: |
+          cat > "$RUNNER_TEMP/entry.py" <<'PY'
+          from terrascope.core.cli import run
+
+          if __name__ == "__main__":
+              run()
+          PY
+          # As on Windows: --copy-metadata for the entry points, --onedir so it does not unpack itself
+          # on every start. The system's zoneinfo serves the time zones (tzdata is a Windows-only dependency).
+          pyinstaller --clean --noconfirm --onedir --console --name terrascope \
+            --copy-metadata terrascope --copy-metadata terrascope-br \
+            --collect-all terrascope --collect-all terrascope_br \
+            --collect-all numpy --collect-all PIL --collect-all yaml \
+            "$RUNNER_TEMP/entry.py"
+
+      - name: Check the executable
+        run: |
+          dist/terrascope/terrascope --version
+          dist/terrascope/terrascope --list-tabs | tee tabs.txt
+          grep -q "plugin:terrascope-br" tabs.txt
+          dist/terrascope/terrascope --list-layers | tee layers.txt
+          # The plugin's registered layers (the SP Águas gauges are inactive and must not be).
+          for layer in br_ufs br_municipios br_fires br_quakes br_radar br_inmet_alerts br_inundation_cge \
+                       br_global_rain br_global_temp br_viario; do
+            grep -q "^$layer" layers.txt || { echo "::error::missing layer $layer"; exit 1; }
+          done
+          if grep -q "^br_gauges" layers.txt; then echo "::error::br_gauges is registered"; exit 1; fi
+
+      - name: Pack the tar.gz
+        env:
+          TAG: ${{ needs.names.outputs.tag }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          core_version=$(python -c "import importlib.metadata as m; print(m.version('terrascope'))")
+          version="${core_version}-${TAG#windows-}"
+          tarball="terrascope-br_${version}_linux_${ARCH}.tar.gz"
+          mkdir -p release
+          # One top folder, terrascope/, with the terrascope executable next to _internal/.
+          tar -C dist -czf "release/$tarball" terrascope
+          (cd release && sha256sum "$tarball" > "checksums-linux_${ARCH}.txt")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-build-${{ matrix.arch }}
+          path: release/*
+          if-no-files-found: error
+          retention-days: 14
+
   publish:
-    needs: build
-    if: github.event_name != 'pull_request' && needs.build.outputs.skip != 'true'
+    needs: [names, build, build-linux]
+    if: github.event_name != 'pull_request' && needs.names.outputs.skip != 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -175,15 +260,23 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: windows-build
+          pattern: "*-build*"
           path: release
+          merge-multiple: true
+
+      - name: Join the checksums
+        run: |
+          # The Windows job writes checksums.txt, each Linux job its own checksums-linux_<arch>.txt.
+          cat release/checksums-linux_*.txt >> release/checksums.txt
+          rm release/checksums-linux_*.txt
+          cat release/checksums.txt
 
       - name: Name the release
         id: title
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          CORE_SHA: ${{ needs.build.outputs.core_sha }}
+          CORE_SHA: ${{ needs.names.outputs.core_sha }}
           BR_SHA: ${{ github.sha }}
         run: |
           # "0.<N> (<pull requests in this build and not in the previous release's>)", "0.<N>.<M> (...)"
@@ -208,7 +301,8 @@ jobs:
           fi
           name=$(python3 "$script" name --releases "$tmp/releases.json" --pulls "$tmp/pulls.json")
           python3 "$script" notes --pulls "$tmp/pulls.json" --version "${name%% *}" \
-            --install "https://github.com/$REPO/releases/latest/download/terrascope-br.json" > "$tmp/notes.md"
+            --install "https://github.com/$REPO/releases/latest/download/terrascope-br.json" \
+            $(for f in release/*_linux_*.tar.gz; do printf -- '--linux-asset %s ' "$(basename "$f")"; done) > "$tmp/notes.md"
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "release name: $name"
           cat "$tmp/notes.md"
@@ -216,12 +310,12 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.build.outputs.tag }}
-          LATEST: ${{ needs.build.outputs.latest }}
+          TAG: ${{ needs.names.outputs.tag }}
+          LATEST: ${{ needs.names.outputs.latest }}
           REPO: ${{ github.repository }}
           TITLE: ${{ steps.title.outputs.name }}
         run: |
-          # Every file in one call: the zip and its manifest appear together.
+          # Every file in one call: the zip, its manifest and the Linux tar.gz files appear together.
           gh release create "$TAG" release/* --repo "$REPO" --target "${{ github.sha }}" \
             --latest="$LATEST" --prerelease="$([ "$LATEST" = true ] && echo false || echo true)" \
             --title "$TITLE" --notes-file "$RUNNER_TEMP/notes.md"
@@ -245,7 +339,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          TAG: ${{ needs.build.outputs.tag }}
+          TAG: ${{ needs.names.outputs.tag }}
         run: |
           set -Eeuo pipefail
           trap 'echo "::warning::The wiki Changelog page was not updated for $TAG (the release is published). Regenerate it by hand, see docs/RELEASING.md."' ERR
