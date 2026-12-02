@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: terrascope-br 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-23 01:12-0300\n"
+"POT-Creation-Date: 2026-12-02 15:13-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: pt_BR\n"
@@ -18,312 +18,15 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
-
-#: src/terrascope_br/base.py:58
-msgid "connection dropped"
-msgstr "conexão interrompida"
-
-#: src/terrascope_br/base.py:60
-msgid "connection refused"
-msgstr "conexão recusada"
-
-#: src/terrascope_br/base.py:154
-#: src/terrascope_br/sources/global_weather.py:238
-#, python-format
-msgid "unavailable: %s"
-msgstr "indisponível: %s"
-
-#: src/terrascope_br/base.py:156
-#, python-format
-msgid "cache unreadable: %s"
-msgstr "cache ilegível: %s"
-
-#: src/terrascope_br/base.py:157
-#: src/terrascope_br/sources/global_weather.py:238
-msgid "no data yet"
-msgstr "sem dados ainda"
-
-#: src/terrascope_br/base.py:159
-#: src/terrascope_br/sources/global_weather.py:240
-#, python-format
-msgid "update failed: %s"
-msgstr "falha na atualização: %s"
-
-#: src/terrascope_br/base.py:161
-#: src/terrascope_br/sources/global_weather.py:242
-#, python-format
-msgid "no update since %s"
-msgstr "sem atualização desde %s"
-
-#: src/terrascope_br/base.py:162
-#, python-format
-msgid "updated %s"
-msgstr "atualizado %s"
-
-#: src/terrascope_br/base.py:220
-#: src/terrascope_br/sources/global_weather.py:250
-#: src/terrascope_br/sources/global_weather.py:417
-msgid "on"
-msgstr "ligado"
-
-#: src/terrascope_br/base.py:220
-#: src/terrascope_br/sources/global_weather.py:250
-#: src/terrascope_br/sources/global_weather.py:417
-msgid "off"
-msgstr "desligado"
-
-#: src/terrascope_br/tabs.py:17
-msgid ""
-"Data: IBGE, INPE, IAG-USP, USGS, INMET, CGE, RainViewer, Open-Meteo, "
-"OpenStreetMap"
-msgstr ""
-"Dados: IBGE, INPE, IAG-USP, USGS, INMET, CGE, RainViewer, Open-Meteo, "
-"OpenStreetMap"
-
-#: src/terrascope_br/tabs.py:27
-msgid ""
-"Brazil: state and city outlines, fires, quakes, radar, and global rain "
-"and temperature cropped to Brazil"
-msgstr ""
-"Brasil: contornos de estados e municípios, focos, sismos, radar, e chuva "
-"e temperatura globais recortadas no Brasil"
-
-#: src/terrascope_br/sources/cge.py:83
-msgid "watch"
-msgstr "observação"
-
-#: src/terrascope_br/sources/cge.py:84
-msgid "attention"
-msgstr "atenção"
-
-#: src/terrascope_br/sources/cge.py:85
-msgid "overflow imminent"
-msgstr "iminência de transbordamento"
-
-#: src/terrascope_br/sources/cge.py:86
-msgid "alert"
-msgstr "alerta"
-
-#: src/terrascope_br/sources/cge.py:275 src/terrascope_br/sources/cge.py:282
-msgid "Centre"
-msgstr "Centro"
-
-#: src/terrascope_br/sources/cge.py:276 src/terrascope_br/sources/cge.py:282
-msgid "North zone"
-msgstr "Zona Norte"
-
-#: src/terrascope_br/sources/cge.py:277 src/terrascope_br/sources/cge.py:282
-msgid "West zone"
-msgstr "Zona Oeste"
-
-#: src/terrascope_br/sources/cge.py:278 src/terrascope_br/sources/cge.py:283
-msgid "South zone"
-msgstr "Zona Sul"
-
-#: src/terrascope_br/sources/cge.py:279 src/terrascope_br/sources/cge.py:283
-msgid "East zone"
-msgstr "Zona Leste"
-
-#: src/terrascope_br/sources/cge.py:333
-msgid "active"
-msgid_plural "active"
-msgstr[0] "ativo"
-msgstr[1] "ativos"
-
-#: src/terrascope_br/sources/cge.py:334
-msgid "none active"
-msgstr "nenhum ativo"
-
-#: src/terrascope_br/sources/cge.py:335
-msgid "today"
-msgstr "hoje"
-
-#: src/terrascope_br/sources/cge.py:340
-msgid "passable"
-msgstr "transitável"
-
-#: src/terrascope_br/sources/cge.py:340
-msgid "impassable"
-msgstr "intransitável"
-
-#: src/terrascope_br/sources/cge.py:342
-msgid "(over)"
-msgstr "(encerrado)"
-
-#: src/terrascope_br/sources/cge.py:461
-msgid "TODAY"
-msgstr "HOJE"
-
-#: src/terrascope_br/sources/cge.py:461
-msgid "TOMORROW"
-msgstr "AMANHÃ"
-
-#: src/terrascope_br/sources/cge.py:466
-msgid "(whole city)"
-msgstr "(toda a cidade)"
-
-#: src/terrascope_br/sources/cge.py:477
-msgid "needs a newer Terrascope"
-msgstr "requer um Terrascope mais novo"
-
-#: src/terrascope_br/sources/cge.py:477 src/terrascope_br/sources/cge.py:500
-#: src/terrascope_br/sources/cge.py:767 src/terrascope_br/sources/cge.py:801
-#: src/terrascope_br/sources/cge.py:811
-msgid "FORECAST"
-msgstr "PREVISÃO"
-
-#: src/terrascope_br/sources/cge.py:484
-msgid "no CGE station in this region"
-msgstr "sem estação do CGE nesta região"
-
-#: src/terrascope_br/sources/cge.py:493
-#, python-format
-msgid "rain %s"
-msgstr "chuva %s"
-
-#: src/terrascope_br/sources/cge.py:495
-#, python-format
-msgid "wind %s"
-msgstr "vento %s"
-
-#: src/terrascope_br/sources/cge.py:498
-msgid "station unavailable"
-msgstr "estação indisponível"
-
-#: src/terrascope_br/sources/cge.py:500
-msgid "forecast unavailable"
-msgstr "previsão indisponível"
-
-#: src/terrascope_br/sources/cge.py:521
-msgid "CGE flood risk, São Paulo city"
-msgstr "alagamentos do CGE, cidade de São Paulo"
-
-#: src/terrascope_br/sources/cge.py:522
-msgid "CGE REGION"
-msgstr "REGIÃO DO CGE"
-
-#: src/terrascope_br/sources/cge.py:740
-msgid "GeoSampa (CC BY-SA 4.0), City of São Paulo"
-msgstr "GeoSampa (CC BY-SA 4.0), Prefeitura de São Paulo"
-
-#: src/terrascope_br/sources/cge.py:749
-msgid "≈ flood, passable"
-msgstr "≈ alagamento, transitável"
-
-#: src/terrascope_br/sources/cge.py:749
-msgid "≈ flood, impassable"
-msgstr "≈ alagamento, intransitável"
-
-#: src/terrascope_br/sources/cge.py:759 src/terrascope_br/sources/cge.py:774
-#: src/terrascope_br/sources/iag.py:216 src/terrascope_br/sources/iag.py:217
-#: src/terrascope_br/sources/inmet.py:328
-#: src/terrascope_br/sources/inmet.py:330
-#: src/terrascope_br/sources/spaguas.py:144
-msgid "N/A"
-msgstr "n/d"
-
-#: src/terrascope_br/sources/cge.py:760
-msgid "REGION"
-msgstr "REGIÃO"
-
-#: src/terrascope_br/sources/cge.py:762
-msgid "ZONE"
-msgstr "ZONA"
-
-#: src/terrascope_br/sources/cge.py:763 src/terrascope_br/sources/ibge.py:308
-msgid "STATE"
-msgstr "ESTADO"
-
-#: src/terrascope_br/sources/cge.py:763
-msgid "state"
-msgstr "estado"
-
-#: src/terrascope_br/sources/cge.py:766
-#: src/terrascope_br/sources/spaguas.py:148
-msgid "STATION"
-msgstr "ESTAÇÃO"
-
-#: src/terrascope_br/sources/cge.py:766 src/terrascope_br/sources/cge.py:767
-msgid "loading…"
-msgstr "carregando…"
-
-#: src/terrascope_br/sources/cge.py:768
-#: src/terrascope_br/sources/spaguas.py:152
-msgid "UPDATED"
-msgstr "ATUALIZADO"
-
-#: src/terrascope_br/sources/cge.py:769 src/terrascope_br/sources/iag.py:219
-msgid "SOURCE"
-msgstr "FONTE"
-
-#: src/terrascope_br/sources/cge.py:774 src/terrascope_br/sources/cge.py:778
-#: src/terrascope_br/sources/cge.py:779
-msgid "FLOODS"
-msgstr "ALAGAMENTOS"
-
-#: src/terrascope_br/sources/cge.py:778
-msgid "none today"
-msgstr "nenhum hoje"
-
-#: src/terrascope_br/sources/cge.py:786
-msgid "more"
-msgstr "mais"
-
-#: src/terrascope_br/sources/cge.py:801
-msgid "offline"
-msgstr "sem conexão"
-
-#: src/terrascope_br/sources/cge.py:810 src/terrascope_br/sources/cge.py:811
-msgid "unavailable"
-msgstr "indisponível"
-
-#: src/terrascope_br/sources/chuva_online.py:253
-msgid "Chuva Online radar, 36 km"
-msgstr "radar Chuva Online, 36 km"
-
-#: src/terrascope_br/sources/chuva_online.py:254
-#: src/terrascope_br/sources/chuva_online.py:393
-#: src/terrascope_br/sources/chuva_online.py:398
-#: src/terrascope_br/sources/chuva_online.py:400
-msgid "RADAR"
-msgstr "RADAR"
-
-#: src/terrascope_br/sources/chuva_online.py:396
-msgid "LIVE"
-msgstr "AO VIVO"
-
-#: src/terrascope_br/sources/global_weather.py:159
-msgid "RAIN"
-msgstr "CHUVA"
-
-#: src/terrascope_br/sources/global_weather.py:200
-msgid "no radar frame in the catalogue"
-msgstr "nenhum quadro de radar no catálogo"
-
-#: src/terrascope_br/sources/global_weather.py:236
-msgid "waiting for the Brazil outline (IBGE)"
-msgstr "aguardando o contorno do Brasil (IBGE)"
-
-#: src/terrascope_br/sources/global_weather.py:248
-msgid "Global rain (RainViewer, dBZ)"
-msgstr "Chuva global (RainViewer, dBZ)"
-
-#: src/terrascope_br/sources/global_weather.py:415
-msgid "City temperature, relative (Open-Meteo)"
-msgstr "Temperatura das cidades, relativa (Open-Meteo)"
-
-#: src/terrascope_br/sources/global_weather.py:429
-msgid "cold"
-msgstr "frio"
-
-#: src/terrascope_br/sources/global_weather.py:430
-msgid "hot"
-msgstr "quente"
-
-#: src/terrascope_br/sources/global_weather.py:431
-msgid "no data"
-msgstr "sem dados"
+"Generated-By: Babel 2.19.0\n"
+
+#: src/terrascope_br/tabs.py:9
+msgid "Data: IBGE, INPE, IAG-USP, USGS, INMET, RainViewer, Open-Meteo, OpenStreetMap"
+msgstr "Dados: IBGE, INPE, IAG-USP, USGS, INMET, RainViewer, Open-Meteo, OpenStreetMap"
+
+#: src/terrascope_br/tabs.py:15
+msgid "Brazil: state and city outlines, fires, quakes, INMET warnings, and global rain and temperature cropped to Brazil"
+msgstr "Brasil: contornos de estados e municípios, focos, sismos, avisos do INMET, e chuva e temperatura globais recortadas no Brasil"
 
 #: src/terrascope_br/sources/iag.py:47
 msgid "USGS (fallback)"
@@ -361,6 +64,14 @@ msgstr "4,5-5,9"
 msgid "6+"
 msgstr "6+"
 
+#: src/terrascope_br/sources/iag.py:216 src/terrascope_br/sources/iag.py:217
+msgid "N/A"
+msgstr "n/d"
+
+#: src/terrascope_br/sources/iag.py:219
+msgid "SOURCE"
+msgstr "FONTE"
+
 #: src/terrascope_br/sources/iag.py:220
 msgid "MAGNITUDE"
 msgstr "MAGNITUDE"
@@ -384,54 +95,6 @@ msgstr "LOCAL"
 #: src/terrascope_br/sources/iag.py:225 src/terrascope_br/sources/inpe.py:158
 msgid "POSITION"
 msgstr "POSIÇÃO"
-
-#: src/terrascope_br/sources/ibge.py:307
-msgid "IBGE states"
-msgstr "estados do IBGE"
-
-#: src/terrascope_br/sources/ibge.py:316
-msgid "IBGE municipalities"
-msgstr "municípios do IBGE"
-
-#: src/terrascope_br/sources/ibge.py:317
-msgid "MUNICIPALITY"
-msgstr "MUNICÍPIO"
-
-#: src/terrascope_br/sources/inmet.py:112
-msgid "unnamed warning"
-msgstr "aviso sem nome"
-
-#: src/terrascope_br/sources/inmet.py:224
-msgid "INMET warnings"
-msgstr "avisos do INMET"
-
-#: src/terrascope_br/sources/inmet.py:225
-msgid "WARNING"
-msgstr "AVISO"
-
-#: src/terrascope_br/sources/inmet.py:317
-msgid "no active warnings"
-msgstr "sem avisos ativos"
-
-#: src/terrascope_br/sources/inmet.py:327
-msgid "EVENT"
-msgstr "EVENTO"
-
-#: src/terrascope_br/sources/inmet.py:328
-msgid "SEVERITY"
-msgstr "GRAVIDADE"
-
-#: src/terrascope_br/sources/inmet.py:329
-msgid "VALID"
-msgstr "VALIDADE"
-
-#: src/terrascope_br/sources/inmet.py:330
-msgid "STATES"
-msgstr "ESTADOS"
-
-#: src/terrascope_br/sources/inmet.py:331
-msgid "MUNICIPALITIES"
-msgstr "MUNICÍPIOS"
 
 #: src/terrascope_br/sources/inpe.py:72
 msgid "INPE fires, 3 h"
@@ -460,101 +123,4 @@ msgstr "SATÉLITE"
 #: src/terrascope_br/sources/inpe.py:157
 msgid "AGE"
 msgstr "IDADE"
-
-#: src/terrascope_br/sources/roads.py:61
-msgid "motorway"
-msgstr "autopista"
-
-#: src/terrascope_br/sources/roads.py:62
-msgid "trunk road"
-msgstr "via expressa"
-
-#: src/terrascope_br/sources/roads.py:63
-msgid "primary"
-msgstr "via primária"
-
-#: src/terrascope_br/sources/roads.py:64
-msgid "secondary"
-msgstr "via secundária"
-
-#: src/terrascope_br/sources/roads.py:65
-msgid "tertiary"
-msgstr "via terciária"
-
-#: src/terrascope_br/sources/roads.py:66
-msgid "local streets"
-msgstr "ruas locais"
-
-#: src/terrascope_br/sources/roads.py:88
-msgid "Roads (OSM)"
-msgstr "Viário (OSM)"
-
-#: src/terrascope_br/sources/roads.py:89
-msgid "ROAD"
-msgstr "VIA"
-
-#: src/terrascope_br/sources/spaguas.py:67
-msgid "unnamed station"
-msgstr "estação sem nome"
-
-#: src/terrascope_br/sources/spaguas.py:68
-#: src/terrascope_br/sources/spaguas.py:69
-msgid "unknown"
-msgstr "desconhecido"
-
-#: src/terrascope_br/sources/spaguas.py:78
-msgid "SP Águas rain gauges, 1 h"
-msgstr "pluviômetros da SP Águas, 1 h"
-
-#: src/terrascope_br/sources/spaguas.py:79
-msgid "RAIN GAUGE"
-msgstr "PLUVIÔMETRO"
-
-#: src/terrascope_br/sources/spaguas.py:133
-msgid "0 mm"
-msgstr "0 mm"
-
-#: src/terrascope_br/sources/spaguas.py:134
-msgid "0-2"
-msgstr "0-2"
-
-#: src/terrascope_br/sources/spaguas.py:135
-msgid "2-10"
-msgstr "2-10"
-
-#: src/terrascope_br/sources/spaguas.py:136
-msgid "10-25"
-msgstr "10-25"
-
-#: src/terrascope_br/sources/spaguas.py:137
-msgid "25+ mm"
-msgstr "25+ mm"
-
-#: src/terrascope_br/sources/spaguas.py:149
-msgid "OWNER"
-msgstr "DONO"
-
-#: src/terrascope_br/sources/spaguas.py:150
-msgid "CITY"
-msgstr "MUNICÍPIO"
-
-#: src/terrascope_br/sources/spaguas.py:151
-msgid "LAST HOUR"
-msgstr "ÚLTIMA HORA"
-
-#: src/terrascope_br/sources/weather_providers.py:312
-msgid "Overnight"
-msgstr "Madrugada"
-
-#: src/terrascope_br/sources/weather_providers.py:312
-msgid "Morning"
-msgstr "Manhã"
-
-#: src/terrascope_br/sources/weather_providers.py:312
-msgid "Afternoon"
-msgstr "Tarde"
-
-#: src/terrascope_br/sources/weather_providers.py:312
-msgid "Night"
-msgstr "Noite"
 
