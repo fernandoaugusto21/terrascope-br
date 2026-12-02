@@ -20,7 +20,7 @@ Usage (the workflow passes JSON from `gh`):
         prints the numbers of the pull requests merged by those commits
     python release_name.py name --releases releases.json --pulls pulls.json
         prints the name; pulls.json is a list of {"repo", "number", "title", "branch", "body", "url"}
-    python release_name.py notes --pulls pulls.json --version 0.9.1 [--install URL]
+    python release_name.py notes --pulls pulls.json --version 0.9.1 [--install URL] [--linux-asset FILE ...]
         prints the release notes (Markdown)
 """
 
@@ -108,7 +108,7 @@ def first_paragraph(body: str, limit: int = MAX_DESCRIPTION) -> str:
     return ""
 
 
-def notes(pulls: list[dict], version: str, install_url: str = "") -> str:
+def notes(pulls: list[dict], version: str, install_url: str = "", linux_assets: list[str] | None = None) -> str:
     """The release's changelog (Markdown): core pull requests, then the plugin's."""
     lines = [f"## {version}: changes", ""]
     if not pulls:
@@ -130,6 +130,10 @@ def notes(pulls: list[dict], version: str, install_url: str = "") -> str:
     lines += ["---", "", "terrascope.exe with this plugin; the tag names the core and plugin commits it was built from."]
     if install_url:
         lines.append(f"Install the newest build: `scoop install {install_url}`")
+    if linux_assets:
+        files = ", ".join(f"`{name}`" for name in linux_assets)
+        lines.append(f"Linux: download {files} from this release, extract it (`tar -xzf <file>`) and run "
+                     "`terrascope/terrascope`.")
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -146,12 +150,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--messages", type=Path, help="pulls: JSON list of commit messages")
     parser.add_argument("--version", help="notes: the version the notes are for")
     parser.add_argument("--install", default="", help="notes: the Scoop manifest URL")
+    parser.add_argument("--linux-asset", action="append", default=[], help="notes: a Linux tar.gz of the release")
     args = parser.parse_args(argv)
     if args.action == "pulls":
         print(" ".join(str(number) for number in merged_pulls(_read(args.messages, []) or [])))
         return 0
     if args.action == "notes":
-        print(notes(_read(args.pulls, []) or [], args.version or "", args.install), end="")
+        print(notes(_read(args.pulls, []) or [], args.version or "", args.install, args.linux_asset), end="")
         return 0
     releases = _read(args.releases, []) or []
     if args.action == "previous":

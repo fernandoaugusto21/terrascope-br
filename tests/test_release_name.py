@@ -110,6 +110,25 @@ def test_the_notes_list_each_pull_request_with_its_link_and_first_paragraph():
     assert "scoop install https://example/terrascope-br.json" in text
 
 
+def test_the_notes_name_the_linux_tarballs_and_omit_them_without_any():
+    linux = ["terrascope-br_1.1.0-abc1234-brdef5678_linux_x86_64.tar.gz",
+             "terrascope-br_1.1.0-abc1234-brdef5678_linux_arm64.tar.gz"]
+    text = release_name.notes([], "0.12", "https://example/terrascope-br.json", linux)
+    assert "Linux: download `" + linux[0] + "`, `" + linux[1] + "` from this release" in text
+    assert "terrascope/terrascope" in text
+    assert "Linux:" not in release_name.notes([], "0.12", "https://example/terrascope-br.json")
+
+
+def test_the_notes_command_takes_the_linux_assets(tmp_path):
+    import subprocess, sys
+    pulls = tmp_path / "p.json"
+    pulls.write_text("[]", encoding="utf-8")
+    out = subprocess.run([sys.executable, str(SCRIPT), "notes", "--pulls", str(pulls), "--version", "0.12",
+                          "--linux-asset", "a_linux_x86_64.tar.gz", "--linux-asset", "a_linux_arm64.tar.gz"],
+                         capture_output=True, text=True, check=True).stdout
+    assert "`a_linux_x86_64.tar.gz`, `a_linux_arm64.tar.gz`" in out
+
+
 def test_the_notes_of_a_rebuild_say_so():
     assert "No pull request merged" in release_name.notes([], "0.10")
 
