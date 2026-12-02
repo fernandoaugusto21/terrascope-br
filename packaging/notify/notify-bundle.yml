@@ -1,0 +1,39 @@
+name: Notify bundle build
+
+# Copy of packaging/notify/notify-bundle.yml in fernandoaugusto21/terrascope-br, used as
+# .github/workflows/notify-bundle.yml in TerrascopeBrCore and TerrascopeRmsp.
+# Tells terrascope-br that main changed here, so its build (core + TerrascopeBrCore + terrascope-br
+# + TerrascopeRmsp, for Windows and Linux) is made with this commit. Needs the repository secret
+# BUNDLE_DISPATCH_TOKEN: a fine-grained token with "Contents: read and write" on terrascope-br.
+# Without it this workflow does nothing, and terrascope-br picks up the change with its daily check.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send <package>-main to terrascope-br
+        env:
+          GH_TOKEN: ${{ secrets.BUNDLE_DISPATCH_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          # The event type and payload key name the package: brcore-main {brcore} or rmsp-main {rmsp}.
+          case "${REPOSITORY#*/}" in
+            TerrascopeBrCore) package=brcore ;;
+            TerrascopeRmsp) package=rmsp ;;
+            *) echo "::error::$REPOSITORY is not a package of the terrascope-br build"; exit 1 ;;
+          esac
+          if [ -z "$GH_TOKEN" ]; then
+            echo "BUNDLE_DISPATCH_TOKEN is not set: terrascope-br builds on its daily check instead."
+            exit 0
+          fi
+          gh api repos/fernandoaugusto21/terrascope-br/dispatches \
+            -f "event_type=$package-main" -f "client_payload[$package]=${{ github.sha }}"
+          echo "terrascope-br notified of $package ${{ github.sha }}"
