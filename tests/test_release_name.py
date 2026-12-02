@@ -40,6 +40,61 @@ def test_the_previous_release_says_what_it_was_built_from():
     assert release_name.previous_commits([{"name": "Windows build x", "tagName": "windows-1234567-br89abcde"}]) is None
 
 
+def test_the_tag_names_all_four_commits_and_old_tags_still_parse():
+    tag = release_name.build_tag("a" * 40, "b" * 40, "c" * 40, "d" * 40)
+    assert tag == "windows-aaaaaaa-brbbbbbbb-cccccccc-rddddddd"
+    assert release_name.tag_commits(tag) == {"core": "aaaaaaa", "br": "bbbbbbb", "brcore": "ccccccc", "rmsp": "ddddddd"}
+    assert release_name.tag_commits("windows-179e900-br930998f") == {
+        "core": "179e900", "br": "930998f", "brcore": None, "rmsp": None}
+    assert release_name.tag_commits("roads-20261122-0605") is None
+    assert release_name.tag_commits("windows-179e900-br930998f-c1234567") is None   # both parts or none
+
+
+def test_any_moved_commit_makes_a_new_tag():
+    base = ["1" * 40, "2" * 40, "3" * 40, "4" * 40]
+    tags = {release_name.build_tag(*base)}
+    for index in range(4):
+        moved = list(base)
+        moved[index] = "f" * 40
+        tags.add(release_name.build_tag(*moved))
+    assert len(tags) == 5
+
+
+def test_the_previous_build_reads_new_and_old_tags():
+    old = {"name": "0.11 (Sync)", "tagName": "windows-8553ad5-br3ffc91b"}
+    new = {"name": "0.12 (Split)", "tagName": "windows-1111111-br2222222-c3333333-r4444444"}
+    assert release_name.previous_build([old]) == {"core": "8553ad5", "br": "3ffc91b", "brcore": None, "rmsp": None}
+    assert release_name.previous_build([old, new])["rmsp"] == "4444444"
+    assert release_name.previous_commits([old, new]) == ("1111111", "2222222")
+
+
+def test_the_previous_and_tag_commands_print_four_parts(tmp_path):
+    import json, subprocess, sys
+    releases = tmp_path / "r.json"
+    releases.write_text(json.dumps([{"name": "0.11 (Sync)", "tagName": "windows-8553ad5-br3ffc91b"}]), encoding="utf-8")
+    run = lambda *args: subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True, text=True,
+                                       check=True).stdout.strip()
+    assert run("previous", "--releases", str(releases)) == "8553ad5 3ffc91b - -"
+    releases.write_text(json.dumps([{"name": "0.12 (x)", "tagName": "windows-1111111-br2222222-c3333333-r4444444"}]),
+                        encoding="utf-8")
+    assert run("previous", "--releases", str(releases)) == "1111111 2222222 3333333 4444444"
+    assert run("tag", "--commits", "a" * 40, "b" * 40, "c" * 40, "d" * 40) == "windows-aaaaaaa-brbbbbbbb-cccccccc-rddddddd"
+    releases.write_text("[]", encoding="utf-8")
+    assert run("previous", "--releases", str(releases)) == ""
+
+
+def test_the_notes_group_the_pull_requests_by_repository_in_build_order():
+    pulls = [_pull(5, "fb-r", repo="fernandoaugusto21/TerrascopeRmsp"),
+             _pull(40, "fb-b"),
+             _pull(3, "fb-c", repo="fernandoaugusto21/TerrascopeBrCore"),
+             _pull(30, "fb-t", repo="fernandoaugusto21/Terrascope")]
+    text = release_name.notes(pulls, "0.12")
+    headings = [line for line in text.splitlines() if line.startswith("### ")]
+    assert headings == ["### Terrascope (core)", "### TerrascopeBrCore (shared layers)", "### terrascope-br (plugin)",
+                        "### TerrascopeRmsp (Greater São Paulo)"]
+    assert "[#5](https://github.com/fernandoaugusto21/TerrascopeRmsp/pull/5)" in text
+
+
 def test_only_merge_commits_of_pull_requests_count():
     messages = ["Merge pull request #22 from fernandoaugusto21/fb-cge-region-names\n\nCGE regions",
                 "CGE regions: names", "Merge branch 'main' into fb-x", "Merge pull request #23 from x/y",
