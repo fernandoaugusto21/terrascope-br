@@ -1,0 +1,2 @@
+# The build scripts run with bash on the Windows runner too: keep LF there.
+*.sh text eol=lf
