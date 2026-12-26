@@ -19,7 +19,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 
-from terrascope.core.layer import LayerRender, Marker
+from terrascope.api import LayerRender, Marker
 
 from terrascope_br_core import store
 from terrascope_br._i18n import _
@@ -135,7 +135,7 @@ class QuakeLayer(SourceLayer):
     toggle_key = "b"
     source_name = _("IAG-USP quakes, 30 days")
     info_title = _("QUAKE")
-    credit = "IAG-USP"
+    credit = ("IAG-USP", "USGS")   # USGS: the fallback feed, named on the tab line at all times
     refresh_seconds = 1800          # the catalogue changes slowly; the query takes ~12 s
     stale_after_seconds = 24 * 3600
     fetch_timeout = 60.0

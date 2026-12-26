@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from terrascope.core import config
+from terrascope import testing
 from terrascope_br_core import store
 from terrascope_br_core.net import SourceError
 from terrascope_br.sources import iag
@@ -37,7 +37,7 @@ def usgs_body() -> bytes:
 
 @pytest.fixture
 def cache(tmp_path, monkeypatch):
-    monkeypatch.setattr(config, "CACHE_DIR", tmp_path)
+    testing.patch_core(monkeypatch, cache_dir=tmp_path)
     return tmp_path
 
 

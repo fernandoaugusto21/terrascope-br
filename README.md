@@ -14,8 +14,8 @@ It is one of three packages:
 | **TerrascopeBr** (this one, distribution `terrascope-br`) | The BRASIL tab, INPE fire hotspots and IAG-USP earthquakes; the bundled Windows and Linux builds. |
 | [TerrascopeRmsp](https://github.com/fernandoaugusto21/TerrascopeRmsp) (`terrascope-rmsp`) | The GRANDE SP tab: Greater São Paulo and state of São Paulo sources (road network, Chuva Online radar, CGE flood risk and city weather of the capital). |
 
-Requires a Terrascope build with layer and tab plugin support (entry points `terrascope.layers` and `terrascope.tabs`),
-the translation support, the home view of tabs and the weather providers. Those are on the `main` branch of the fork.
+Requires Terrascope 1.1, the first core with the plugin API (`terrascope.api`, with the entry points `terrascope.layers`
+and `terrascope.tabs`). It is on the `main` branch of the fork.
 
 ## Install
 

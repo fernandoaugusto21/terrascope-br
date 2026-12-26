@@ -14,9 +14,8 @@ Ele é um de três pacotes:
 | **TerrascopeBr** (este, distribuição `terrascope-br`) | A aba BRASIL, os focos de queimada do INPE e os sismos do IAG-USP; os builds únicos de Windows e Linux. |
 | [TerrascopeRmsp](https://github.com/fernandoaugusto21/TerrascopeRmsp) (`terrascope-rmsp`) | A aba GRANDE SP: fontes da Grande São Paulo e do estado de São Paulo (viário, radar Chuva Online, risco de alagamento do CGE e clima da capital). |
 
-Requer um build do Terrascope com suporte a plugins de camadas e de abas (entry points `terrascope.layers` e
-`terrascope.tabs`), o suporte a traduções, a vista inicial das abas e os provedores de clima. Isso está na branch
-`main` do fork.
+Requer o Terrascope 1.1, o primeiro core com a API de plugins (`terrascope.api`, com os entry points
+`terrascope.layers` e `terrascope.tabs`). Ele está na branch `main` do fork.
 
 ## Instalação
 

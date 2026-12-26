@@ -17,10 +17,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: src/terrascope_br/tabs.py:9
-msgid "Data: IBGE, INPE, IAG-USP, USGS, INMET, RainViewer, Open-Meteo, OpenStreetMap"
-msgstr ""
-
 #: src/terrascope_br/sources/iag.py
 msgid "Quakes: USGS (fallback)"
 msgstr ""

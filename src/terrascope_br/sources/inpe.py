@@ -7,7 +7,7 @@ import re
 import time
 from datetime import datetime, timedelta, timezone
 
-from terrascope.core.layer import LayerRender, Marker
+from terrascope.api import LayerRender, Marker
 
 from terrascope_br_core import store
 from terrascope_br._i18n import _

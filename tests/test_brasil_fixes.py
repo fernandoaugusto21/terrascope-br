@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from terrascope.core import config
+from terrascope import testing
 from terrascope_br_core import store
 
 DATA = Path(__file__).parent / "data"
@@ -15,7 +15,7 @@ DATA = Path(__file__).parent / "data"
 
 @pytest.fixture
 def cache(tmp_path, monkeypatch):
-    monkeypatch.setattr(config, "CACHE_DIR", tmp_path)
+    testing.patch_core(monkeypatch, cache_dir=tmp_path)
     return tmp_path
 
 
