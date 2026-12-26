@@ -6,7 +6,6 @@ from terrascope_br._i18n import _
 
 
 def brasil_tabs() -> list[dict]:
-    attribution = _("Data: IBGE, INPE, IAG-USP, USGS, INMET, RainViewer, Open-Meteo, OpenStreetMap")
     return [
         {
             "name": "brasil",
@@ -26,10 +25,10 @@ def brasil_tabs() -> list[dict]:
             "detailed": True,
             # The city temperature labels take the place of the basemap's city names (as on the WEATHER tab).
             "place_names": False,
+            # No "attribution": the core lists the credit of each layer above (Layer.credit).
             # Sources shown only now and then are named by their layers while they show
             # (Layer.credits): the weather source of the selected city (CPTEC/INPE when it
-            # gave the forecast).
-            "attribution": attribution,
+            # gave the forecast), the quakes' source.
             "view": {"lat": -14, "lon": -52, "zoom": 3},
             # The IBGE outlines stop gaining detail at 256 ("maxima", a vertex every 250 m;
             # see terrascope_br_core.sources.ibge). The closer zooms of the road network are

@@ -82,6 +82,7 @@ jobs:
           CORE_REF: ${{ github.event.client_payload.core || inputs.core_ref || 'main' }}
           BRCORE_REF: ${{ github.event.client_payload.brcore || inputs.brcore_ref || 'main' }}
           RMSP_REF: ${{ github.event.client_payload.rmsp || inputs.rmsp_ref || 'main' }}
+          BASE_REF: ${{ github.base_ref }}
         run: |
           set -euo pipefail
           # resolve <repo> <ref>: the full commit of a branch, a tag or a full commit.
@@ -101,6 +102,20 @@ jobs:
             fi
             echo "$sha"
           }
+          # A pull request into a branch the other packages have too (an integration branch)
+          # builds with their branch of that name; a package without it stays on main.
+          if [ "$EVENT" = "pull_request" ] && [ -n "$BASE_REF" ]; then
+            base_or() {
+              if git ls-remote --exit-code --heads "https://github.com/$1" "$BASE_REF" >/dev/null; then
+                echo "$BASE_REF"
+              else
+                echo "$2"
+              fi
+            }
+            CORE_REF=$(base_or "$CORE_REPO" "$CORE_REF")
+            BRCORE_REF=$(base_or "$BRCORE_REPO" "$BRCORE_REF")
+            RMSP_REF=$(base_or "$RMSP_REPO" "$RMSP_REF")
+          fi
           core_sha=$(resolve "$CORE_REPO" "$CORE_REF")
           brcore_sha=$(resolve "$BRCORE_REPO" "$BRCORE_REF")
           rmsp_sha=$(resolve "$RMSP_REPO" "$RMSP_REF")
