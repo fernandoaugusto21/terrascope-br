@@ -2,12 +2,13 @@
 
 Terrascope 1.0.0 on PyPI has no plugin support. This package installs on it without
 an error, and its tab never appears, so nothing at runtime can warn about it: the
-package is not loaded at all. This command reports what is missing instead, with
+package is not loaded at all. This command reports what is missing instead (the plugin
+API of Terrascope 1.1 included), with
 TerrascopeBrCore's check(); it also checks TerrascopeBrCore, whose layers the tab lists.
 
 `python -m terrascope_br inmet-token` is TerrascopeBrCore's INMET key check.
 
-Exit status: 0 when the core has plugin support and the tab and its layers are
+Exit status: 0 when the core has the plugin API and the tab and its layers are
 registered; 1 otherwise, with one line per problem.
 """
 

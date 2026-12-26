@@ -109,6 +109,9 @@ def test_the_names_job_resolves_the_three_other_packages_and_names_the_tag_from_
     run = step["run"]
     for repo, ref in (("CORE_REPO", "CORE_REF"), ("BRCORE_REPO", "BRCORE_REF"), ("RMSP_REPO", "RMSP_REF")):
         assert f'resolve "${repo}" "${ref}"' in run
+        # A pull request into an integration branch builds with the other packages' branch of that name.
+        assert f'{ref}=$(base_or "${repo}" "${ref}")' in run
+    assert step["env"]["BASE_REF"] == "${{ github.base_ref }}"
     assert 'release_name.py tag --commits "$core_sha" "$br_sha" "$brcore_sha" "$rmsp_sha"' in run
     env = workflow["env"]
     assert env["BRCORE_REPO"] == "fernandoaugusto21/TerrascopeBrCore"

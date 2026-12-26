@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from terrascope.core import config
-from terrascope.core.view import View
+from terrascope import testing
+from terrascope.api import View
 from terrascope_br_core import store
 from terrascope_br_core.net import SourceError
 from terrascope_br.sources import iag, inpe
@@ -17,7 +17,7 @@ DATA = Path(__file__).parent / "data"
 
 @pytest.fixture
 def cache(tmp_path, monkeypatch):
-    monkeypatch.setattr(config, "CACHE_DIR", tmp_path)
+    testing.patch_core(monkeypatch, cache_dir=tmp_path)
     return tmp_path
 
 

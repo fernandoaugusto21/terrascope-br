@@ -17,14 +17,12 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Topic :: Terminals",
 ]
-# terrascope>=1.0.0 is the lowest version pip can check, and it is not enough: the
-# 1.0.0 release on PyPI has no plugin support, so this package would install on it
-# and its tab would never appear. Until a Terrascope release with plugins is on PyPI,
-# install that build first, from the main branch of its repository (see README), and
-# run `python -m terrascope_br` to check. Then raise this bound to that release.
+# terrascope 1.1 is the first core with the plugin API (terrascope.api) this package
+# imports from. Until it is on PyPI, install the core from the main branch of its
+# repository (see README) and run `python -m terrascope_br` to check.
 # Do not put a direct URL here.
 dependencies = [
-    "terrascope>=1.0.0",
+    "terrascope>=1.1",
     # The shared code and the common Brazilian layers (IBGE, INMET, rain and
     # temperature, federal weather). Install it from its repository before this
     # package, as the README says; no direct URL here either.

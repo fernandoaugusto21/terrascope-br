@@ -7,8 +7,10 @@ import time
 import numpy as np
 import pytest
 
-from terrascope.core import config, plugins
-from terrascope.core.view import View
+from terrascope import testing
+from terrascope.api import View
+# The core's weather layer is internal: the global rain and temperature layers build on it (the
+# exception of the plugin API, see terrascope_br_core.sources.global_weather).
 from terrascope.layers.weather import layer as weather_layer
 from terrascope_br_core.geo import Ring
 from terrascope_br_core.sources import global_weather as gw
@@ -18,7 +20,7 @@ from terrascope_br.tabs import brasil_tabs
 @pytest.fixture
 def offline(monkeypatch):
     """No live requests: the refresh and the city weather stay off."""
-    monkeypatch.setattr(config, "FETCH_NEW_DATA_FROM_API", False)
+    testing.patch_core(monkeypatch, fetching=False)
     monkeypatch.setattr(weather_layer, "FETCH_NEW_DATA_FROM_API", False)
 
 
@@ -60,7 +62,7 @@ def test_brasil_tab_lists_the_global_layers_and_hides_the_basemap_city_names():
     tab = brasil_tabs()[0]
     assert {"br_global_rain", "br_global_temp"} <= set(tab["layers"])
     assert tab["place_names"] is False
-    plugins.normalize_tab(tab, taken=set())  # the core accepts the tab with its new keys
+    testing.check_tab(tab)  # the core accepts the tab with its keys
 
 
 # -- rain: crop, colours, legend ------------------------------------------------------

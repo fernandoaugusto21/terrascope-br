@@ -22,14 +22,28 @@ jobs:
         with:
           python-version: "3.13"
 
-      # The plugin needs a Terrascope core with plugin support, which PyPI does not
-      # have yet, and TerrascopeBrCore: install both from the main branch of their repositories.
-      - name: Install the core and the plugin
+      # The plugin needs the Terrascope core with the plugin API (1.1) and TerrascopeBrCore,
+      # neither of them on PyPI: install both from their repositories. For each, the branch
+      # with the same name as this pull request's base (or this push's branch) is used when
+      # there is one, so an integration branch is tested against theirs; else main.
+      - name: Install the core, TerrascopeBrCore and the plugin
         shell: bash
+        env:
+          BRANCH: ${{ github.base_ref || github.ref_name }}
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "terrascope @ git+https://github.com/fernandoaugusto21/Terrascope@main"
-          python -m pip install "terrascope-br-core @ git+https://github.com/fernandoaugusto21/TerrascopeBrCore@main"
+          branch_of() {
+            if git ls-remote --exit-code --heads "https://github.com/fernandoaugusto21/$1" "$BRANCH" >/dev/null; then
+              echo "$BRANCH"
+            else
+              echo main
+            fi
+          }
+          core=$(branch_of Terrascope)
+          br_core=$(branch_of TerrascopeBrCore)
+          echo "Terrascope core from branch $core, TerrascopeBrCore from branch $br_core"
+          python -m pip install "terrascope @ git+https://github.com/fernandoaugusto21/Terrascope@$core"
+          python -m pip install "terrascope-br-core @ git+https://github.com/fernandoaugusto21/TerrascopeBrCore@$br_core"
           python -m pip install -e ".[dev]"
 
       - name: Check the plugin loads
